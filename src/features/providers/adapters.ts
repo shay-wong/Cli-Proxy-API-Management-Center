@@ -4,16 +4,9 @@ import type {
   OpenAIProviderConfig,
   ProviderKeyConfig,
 } from '@/types';
-import {
-  hasDisableAllModelsRule,
-  stripDisableAllModelsRule,
-} from '@/components/providers/utils';
+import { hasDisableAllModelsRule, stripDisableAllModelsRule } from '@/components/providers/utils';
 import { maskApiKey } from '@/utils/format';
-import type {
-  ProviderBrand,
-  ProviderResource,
-  ProviderResourceSelector,
-} from './types';
+import type { ProviderBrand, ProviderResource, ProviderResourceSelector } from './types';
 
 const countHeaders = (headers?: Record<string, string>): number =>
   headers ? Object.keys(headers).length : 0;
@@ -56,6 +49,7 @@ function providerKeyToResource(
     brand,
     originalIndex: index,
     name: null,
+    note: config.note ?? '',
     identifier: maskApiKey(apiKey) || `#${index + 1}`,
     apiKeyPreview: apiKey ? maskApiKey(apiKey) : null,
     apiKey: apiKey || null,
@@ -90,10 +84,7 @@ export function vertexToResource(config: ProviderKeyConfig, index: number): Prov
   return providerKeyToResource('vertex', config, index);
 }
 
-export function openaiToResource(
-  config: OpenAIProviderConfig,
-  index: number
-): ProviderResource {
+export function openaiToResource(config: OpenAIProviderConfig, index: number): ProviderResource {
   const name = (config.name ?? '').trim();
   const firstEntry = config.apiKeyEntries?.[0];
   const previewApiKey = firstEntry?.apiKey ? maskApiKey(firstEntry.apiKey) : null;
@@ -102,6 +93,7 @@ export function openaiToResource(
     brand: 'openaiCompatibility',
     originalIndex: index,
     name: name || null,
+    note: config.note ?? '',
     identifier: name || `#${index + 1}`,
     apiKeyPreview: previewApiKey,
     apiKey: null,
@@ -131,6 +123,7 @@ export function ampcodeToResource(config?: AmpcodeConfig | null): ProviderResour
     brand: 'ampcode',
     originalIndex: 0,
     name: null,
+    note: '',
     identifier: 'Amp CLI',
     apiKeyPreview: upstreamApiKey ? maskApiKey(upstreamApiKey) : null,
     apiKey: upstreamApiKey || null,

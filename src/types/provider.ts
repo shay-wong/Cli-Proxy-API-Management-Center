@@ -13,30 +13,35 @@ export interface ModelAlias {
 export interface ApiKeyEntry {
   apiKey: string;
   proxyUrl?: string;
+  headers?: Record<string, string>;
   authIndex?: string;
 }
 
 export interface CloakConfig {
   mode?: string;
   strictMode?: boolean;
+  cacheUserId?: boolean;
   sensitiveWords?: string[];
 }
 
 export interface GeminiKeyConfig {
   apiKey: string;
   priority?: number;
+  note?: string;
   prefix?: string;
   baseUrl?: string;
   proxyUrl?: string;
   models?: ModelAlias[];
   headers?: Record<string, string>;
   excludedModels?: string[];
+  disableCooling?: boolean;
   authIndex?: string;
 }
 
 export interface ProviderKeyConfig {
   apiKey: string;
   priority?: number;
+  note?: string;
   prefix?: string;
   baseUrl?: string;
   websockets?: boolean;
@@ -45,15 +50,19 @@ export interface ProviderKeyConfig {
   models?: ModelAlias[];
   excludedModels?: string[];
   cloak?: CloakConfig;
+  disableCooling?: boolean;
+  experimentalCCHSigning?: boolean;
   authIndex?: string;
 }
 
 export interface OpenAIProviderConfig {
   name: string;
+  note?: string;
   prefix?: string;
   baseUrl: string;
   apiKeyEntries: ApiKeyEntry[];
   disabled?: boolean;
+  disableCooling?: boolean;
   headers?: Record<string, string>;
   models?: ModelAlias[];
   priority?: number;

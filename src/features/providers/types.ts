@@ -33,6 +33,8 @@ export interface ProviderResource {
   originalIndex: number;
   /** 表格 key 列显示名(OpenAI=name,其余=null) */
   name: string | null;
+  /** 备注说明,来自后端 provider note 字段 */
+  note: string;
   /** 备用展示文字(API 密钥脱敏或 fallback) */
   identifier: string;
   /** apiKey 脱敏预览,展示用 */
@@ -98,6 +100,7 @@ export interface ApiKeyEntryInput {
 export interface CloakInput {
   mode: string;
   strictMode: boolean;
+  cacheUserId?: boolean;
   sensitiveWordsText: string;
 }
 
@@ -106,6 +109,7 @@ export interface ProviderEntryFormInput {
   apiKey: string;
   /** OpenAI 必填,其余 brand 不展示 */
   name: string;
+  note: string;
   baseUrl: string;
   proxyUrl: string;
   prefix: string;

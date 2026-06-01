@@ -7,7 +7,7 @@ import type {
   ProviderKeyConfig,
   AmpcodeConfig,
   AmpcodeModelMapping,
-  AmpcodeUpstreamApiKeyMapping
+  AmpcodeUpstreamApiKeyMapping,
 } from '@/types';
 import type { Config } from '@/types/config';
 import { buildHeaderObject } from '@/utils/headers';
@@ -63,7 +63,11 @@ const normalizeHeaders = (headers: unknown) => {
 };
 
 const normalizeExcludedModels = (input: unknown): string[] => {
-  const rawList = Array.isArray(input) ? input : typeof input === 'string' ? input.split(/[\n,]/) : [];
+  const rawList = Array.isArray(input)
+    ? input
+    : typeof input === 'string'
+      ? input.split(/[\n,]/)
+      : [];
   const seen = new Set<string>();
   const normalized: string[] = [];
 
@@ -99,11 +103,13 @@ const normalizeApiKeyEntry = (entry: unknown): ApiKeyEntry | null => {
   if (!trimmed) return null;
 
   const proxyUrl = record?.['proxy-url'];
+  const headers = record ? normalizeHeaders(record.headers) : undefined;
   const authIndex = normalizeAuthIndex(record?.['auth-index']);
 
   const result: ApiKeyEntry = {
     apiKey: trimmed,
-    proxyUrl: proxyUrl ? String(proxyUrl) : undefined
+    proxyUrl: proxyUrl ? String(proxyUrl) : undefined,
+    headers,
   };
   if (authIndex) result.authIndex = authIndex;
   return result;
@@ -123,6 +129,20 @@ const normalizeProviderKeyConfig = (item: unknown): ProviderKeyConfig | null => 
     if (Number.isFinite(parsed)) {
       config.priority = parsed;
     }
+  }
+  const note = record?.note;
+  if (typeof note === 'string' && note.trim()) config.note = note.trim();
+  const disableCooling = normalizeBoolean(
+    record?.['disable-cooling'] ?? record?.disableCooling ?? record?.['disable_cooling']
+  );
+  if (disableCooling !== undefined) config.disableCooling = disableCooling;
+  const experimentalCCHSigning = normalizeBoolean(
+    record?.['experimental-cch-signing'] ??
+      record?.experimentalCCHSigning ??
+      record?.['experimental_cch_signing']
+  );
+  if (experimentalCCHSigning !== undefined) {
+    config.experimentalCCHSigning = experimentalCCHSigning;
   }
   const prefix = normalizePrefix(record?.prefix);
   if (prefix) config.prefix = prefix;
@@ -151,6 +171,12 @@ const normalizeProviderKeyConfig = (item: unknown): ProviderKeyConfig | null => 
     const strictMode = normalizeBoolean(cloakRaw['strict-mode']);
     if (strictMode !== undefined) {
       cloak.strictMode = strictMode;
+    }
+    const cacheUserId = normalizeBoolean(
+      cloakRaw['cache-user-id'] ?? cloakRaw.cacheUserId ?? cloakRaw.cache_user_id
+    );
+    if (cacheUserId !== undefined) {
+      cloak.cacheUserId = cacheUserId;
     }
     const sensitiveWords = normalizeExcludedModels(cloakRaw['sensitive-words']);
     if (sensitiveWords.length) {
@@ -182,6 +208,12 @@ const normalizeGeminiKeyConfig = (item: unknown): GeminiKeyConfig | null => {
       config.priority = parsed;
     }
   }
+  const note = record?.note;
+  if (typeof note === 'string' && note.trim()) config.note = note.trim();
+  const disableCooling = normalizeBoolean(
+    record?.['disable-cooling'] ?? record?.disableCooling ?? record?.['disable_cooling']
+  );
+  if (disableCooling !== undefined) config.disableCooling = disableCooling;
   const prefix = normalizePrefix(record?.prefix);
   if (prefix) config.prefix = prefix;
   const baseUrl = record?.['base-url'];
@@ -219,11 +251,18 @@ const normalizeOpenAIProvider = (provider: unknown): OpenAIProviderConfig | null
   const result: OpenAIProviderConfig = {
     name: String(name),
     baseUrl: String(baseUrl),
-    apiKeyEntries
+    apiKeyEntries,
   };
 
+  const note = provider.note;
+  if (typeof note === 'string' && note.trim()) result.note = note.trim();
+
   const disabled = normalizeBoolean(provider.disabled);
+  const disableCooling = normalizeBoolean(
+    provider['disable-cooling'] ?? provider.disableCooling ?? provider['disable_cooling']
+  );
   if (disabled !== undefined) result.disabled = disabled;
+  if (disableCooling !== undefined) result.disableCooling = disableCooling;
   const prefix = normalizePrefix(provider.prefix);
   if (prefix) result.prefix = prefix;
   if (headers) result.headers = headers;
@@ -334,7 +373,11 @@ export const normalizeConfigResponse = (raw: unknown): Config => {
   config.debug = normalizeBoolean(raw.debug);
   const proxyUrl = raw['proxy-url'];
   config.proxyUrl =
-    typeof proxyUrl === 'string' ? proxyUrl : proxyUrl === undefined || proxyUrl === null ? undefined : String(proxyUrl);
+    typeof proxyUrl === 'string'
+      ? proxyUrl
+      : proxyUrl === undefined || proxyUrl === null
+        ? undefined
+        : String(proxyUrl);
   const requestRetry = raw['request-retry'];
   if (typeof requestRetry === 'number' && Number.isFinite(requestRetry)) {
     config.requestRetry = requestRetry;
@@ -350,7 +393,7 @@ export const normalizeConfigResponse = (raw: unknown): Config => {
     config.quotaExceeded = {
       switchProject: normalizeBoolean(quota['switch-project']),
       switchPreviewModel: normalizeBoolean(quota['switch-preview-model']),
-      antigravityCredits: normalizeBoolean(quota['antigravity-credits'])
+      antigravityCredits: normalizeBoolean(quota['antigravity-credits']),
     };
   }
 
@@ -435,5 +478,5 @@ export {
   normalizeExcludedModels,
   normalizeAmpcodeConfig,
   normalizeAmpcodeModelMappings,
-  normalizeAmpcodeUpstreamApiKeys
+  normalizeAmpcodeUpstreamApiKeys,
 };

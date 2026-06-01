@@ -1294,6 +1294,7 @@
       "metadataTitle": "元資料",
       "fields": {
         "identifier": "識別碼",
+        "note": "備註",
         "baseUrl": "服務位址",
         "proxyUrl": "代理 URL",
         "prefix": "前綴",
@@ -1309,6 +1310,8 @@
       "editEyebrow": "編輯",
       "name": "名稱",
       "apiKey": "API 金鑰",
+      "note": "備註",
+      "notePlaceholder": "可選填寫提供商用途或歸屬",
       "apiKeyCreatePlaceholder": "輸入 API 金鑰",
       "apiKeyEditPlaceholder": "留空表示不修改",
       "baseUrl": "服務位址",

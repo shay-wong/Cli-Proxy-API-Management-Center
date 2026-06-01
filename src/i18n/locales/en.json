@@ -1268,6 +1268,7 @@
       "metadataTitle": "Metadata",
       "fields": {
         "identifier": "Identifier",
+        "note": "Note",
         "baseUrl": "Base URL",
         "proxyUrl": "Proxy URL",
         "prefix": "Prefix",
@@ -1283,6 +1284,8 @@
       "editEyebrow": "Edit",
       "name": "Name",
       "apiKey": "API key",
+      "note": "Note",
+      "notePlaceholder": "Optional label or owner for this provider",
       "apiKeyCreatePlaceholder": "Enter API key",
       "apiKeyEditPlaceholder": "Leave empty to keep unchanged",
       "baseUrl": "Base URL",

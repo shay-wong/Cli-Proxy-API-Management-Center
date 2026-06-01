@@ -11,10 +11,7 @@ import { ProviderHeaderCard } from './components/ProviderHeaderCard';
 import { ProviderCategoryList } from './components/ProviderCategoryList';
 import { ProviderResourcePanel } from './components/ProviderResourcePanel';
 import type { OpenAIPanelControls } from './components/ProviderResourcePanel';
-import type {
-  OpenAISortBy,
-  SortDir,
-} from './components/OpenAIBrandToolbar';
+import type { OpenAISortBy, SortDir } from './components/OpenAIBrandToolbar';
 import { ProviderSheet, type ProviderSheetHandle } from './sheets/ProviderSheet';
 import { useProviderWorkbench } from './useProviderWorkbench';
 import type { ProviderBrand, ProviderResource } from './types';
@@ -46,6 +43,7 @@ const matchesFilter = (r: ProviderResource, normalized: string): boolean => {
   if (!normalized) return true;
   const haystack = [
     r.identifier,
+    r.note,
     r.name,
     r.authIndex,
     r.apiKeyPreview,
@@ -72,9 +70,7 @@ export function ProvidersWorkbenchPage() {
   const [filter, setFilter] = useState('');
   const [openaiSortBy, setOpenaiSortBy] = useState<OpenAISortBy>('name');
   const [openaiSortDir, setOpenaiSortDir] = useState<SortDir>('asc');
-  const [openaiSelectedModels, setOpenaiSelectedModels] = useState<Set<string>>(
-    () => new Set()
-  );
+  const [openaiSelectedModels, setOpenaiSelectedModels] = useState<Set<string>>(() => new Set());
   const [sheetState, setSheetState] = useState<SheetState>({
     open: false,
     brand: 'gemini',
@@ -89,10 +85,7 @@ export function ProvidersWorkbenchPage() {
   });
 
   const handleRefresh = useCallback(async () => {
-    await Promise.allSettled([
-      workbench.refetch(),
-      refreshRecentRequests().catch(() => undefined),
-    ]);
+    await Promise.allSettled([workbench.refetch(), refreshRecentRequests().catch(() => undefined)]);
   }, [refreshRecentRequests, workbench]);
 
   useHeaderRefresh(handleRefresh, isCurrentLayer);
@@ -100,8 +93,7 @@ export function ProvidersWorkbenchPage() {
   const disableMutations = connectionStatus !== 'connected' || workbench.mutating;
 
   const groups = useMemo(() => workbench.snapshot?.groups ?? [], [workbench.snapshot]);
-  const activeGroup =
-    groups.find((g) => g.id === activeBrand) ?? groups[0] ?? null;
+  const activeGroup = groups.find((g) => g.id === activeBrand) ?? groups[0] ?? null;
 
   const filteredResources = useMemo(() => {
     if (!activeGroup) return [];
@@ -131,9 +123,7 @@ export function ProvidersWorkbenchPage() {
     if (openaiSelectedModels.size > 0) {
       arr = arr.filter((r) => {
         const cfg = r.raw as OpenAIProviderConfig;
-        return Boolean(
-          cfg.models?.some((m) => openaiSelectedModels.has((m.name ?? '').trim()))
-        );
+        return Boolean(cfg.models?.some((m) => openaiSelectedModels.has((m.name ?? '').trim())));
       });
     }
 
@@ -182,39 +172,25 @@ export function ProvidersWorkbenchPage() {
       selectedModels: openaiSelectedModels,
       onSelectedModelsChange: setOpenaiSelectedModels,
     };
-  }, [
-    availableOpenaiModels,
-    isOpenAI,
-    openaiSelectedModels,
-    openaiSortBy,
-    openaiSortDir,
-  ]);
+  }, [availableOpenaiModels, isOpenAI, openaiSelectedModels, openaiSortBy, openaiSortDir]);
 
   const totalResources = useMemo(
     () =>
-      groups.reduce(
-        (sum, g) => sum + g.resources.filter((r) => !r.flags.isPlaceholder).length,
-        0
-      ),
+      groups.reduce((sum, g) => sum + g.resources.filter((r) => !r.flags.isPlaceholder).length, 0),
     [groups]
   );
 
   const totalActive = useMemo(
     () =>
       groups.reduce(
-        (sum, g) =>
-          sum +
-          g.resources.filter((r) => !r.disabled && !r.flags.isPlaceholder).length,
+        (sum, g) => sum + g.resources.filter((r) => !r.disabled && !r.flags.isPlaceholder).length,
         0
       ),
     [groups]
   );
 
   const providerFamilies = useMemo(
-    () =>
-      groups.filter(
-        (g) => g.resources.some((r) => !r.flags.isPlaceholder)
-      ).length,
+    () => groups.filter((g) => g.resources.some((r) => !r.flags.isPlaceholder)).length,
     [groups]
   );
 
@@ -226,8 +202,7 @@ export function ProvidersWorkbenchPage() {
     const brand = activeBrand;
     if (brand === 'ampcode') {
       // ampcode 走单例编辑
-      const r =
-        groups.find((g) => g.id === 'ampcode')?.resources[0] ?? null;
+      const r = groups.find((g) => g.id === 'ampcode')?.resources[0] ?? null;
       setSheetState({ open: true, brand: 'ampcode', mode: 'edit', resource: r });
     } else {
       setSheetState({ open: true, brand, mode: 'create', resource: null });
@@ -259,12 +234,9 @@ export function ProvidersWorkbenchPage() {
   const handleDelete = useCallback(
     (resource: ProviderResource) => {
       const isAmpcode = resource.brand === 'ampcode';
-      const name =
-        resource.name ?? resource.apiKeyPreview ?? resource.identifier ?? '';
+      const name = resource.name ?? resource.apiKeyPreview ?? resource.identifier ?? '';
       showConfirmation({
-        title: isAmpcode
-          ? t('providersPage.delete.ampcodeTitle')
-          : t('providersPage.delete.title'),
+        title: isAmpcode ? t('providersPage.delete.ampcodeTitle') : t('providersPage.delete.title'),
         message: isAmpcode
           ? t('providersPage.delete.ampcodeConfirm')
           : t('providersPage.delete.confirm', { name }),
@@ -291,17 +263,12 @@ export function ProvidersWorkbenchPage() {
       try {
         await workbench.toggleDisabled(resource, disabled);
         showNotification(
-          disabled
-            ? t('providersPage.toast.disabled')
-            : t('providersPage.toast.enabled'),
+          disabled ? t('providersPage.toast.disabled') : t('providersPage.toast.enabled'),
           'success'
         );
       } catch (err) {
         const msg = err instanceof Error ? err.message : String(err);
-        showNotification(
-          `${t('providersPage.toast.toggleFailed')}: ${msg}`,
-          'error'
-        );
+        showNotification(`${t('providersPage.toast.toggleFailed')}: ${msg}`, 'error');
       }
     },
     [showNotification, t, workbench]
@@ -360,9 +327,7 @@ export function ProvidersWorkbenchPage() {
         isFetching={workbench.isFetching}
         isNewDisabled={disableMutations && !ampcodeBrandActive}
         newLabel={
-          ampcodeBrandActive
-            ? t('providersPage.actions.edit')
-            : t('providersPage.actions.new')
+          ampcodeBrandActive ? t('providersPage.actions.edit') : t('providersPage.actions.new')
         }
         onRefresh={() => void handleRefresh()}
         onNew={openCreate}
@@ -374,9 +339,10 @@ export function ProvidersWorkbenchPage() {
           activeBrand={activeGroup.id}
           onSelect={(brand) => {
             const isSwitching = sheetState.open && sheetState.brand !== brand;
-            const proceed = isSwitching && sheetRef.current
-              ? sheetRef.current.confirmDiscardIfDirty()
-              : Promise.resolve(true);
+            const proceed =
+              isSwitching && sheetRef.current
+                ? sheetRef.current.confirmDiscardIfDirty()
+                : Promise.resolve(true);
             void proceed.then((ok) => {
               if (!ok) return;
               setActiveBrand(brand);
@@ -393,7 +359,7 @@ export function ProvidersWorkbenchPage() {
           filter={filter}
           onFilterChange={setFilter}
           filteredResources={visibleResources}
-          selectedId={sheetState.open ? sheetState.resource?.id ?? null : null}
+          selectedId={sheetState.open ? (sheetState.resource?.id ?? null) : null}
           disableMutations={disableMutations}
           usageByProvider={usageByProvider}
           openaiControls={openaiControls}
@@ -410,9 +376,7 @@ export function ProvidersWorkbenchPage() {
         state={sheetState}
         onClose={closeSheet}
         onSwitchToEdit={() => {
-          setSheetState((s) =>
-            s.resource ? { ...s, mode: 'edit' } : s
-          );
+          setSheetState((s) => (s.resource ? { ...s, mode: 'edit' } : s));
         }}
         workbench={workbench}
         onCreated={handleCreated}

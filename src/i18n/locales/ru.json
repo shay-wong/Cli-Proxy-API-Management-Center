@@ -1265,6 +1265,7 @@
       "metadataTitle": "Метаданные",
       "fields": {
         "identifier": "Идентификатор",
+        "note": "Заметка",
         "baseUrl": "Base URL",
         "proxyUrl": "Proxy URL",
         "prefix": "Префикс",
@@ -1280,6 +1281,8 @@
       "editEyebrow": "Изменить",
       "name": "Название",
       "apiKey": "API-ключ",
+      "note": "Заметка",
+      "notePlaceholder": "Необязательная пометка или владелец провайдера",
       "apiKeyCreatePlaceholder": "Введите API-ключ",
       "apiKeyEditPlaceholder": "Оставьте пустым, чтобы не менять",
       "baseUrl": "Base URL",

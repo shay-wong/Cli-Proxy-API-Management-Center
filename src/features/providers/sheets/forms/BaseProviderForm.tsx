@@ -65,6 +65,7 @@ function buildInitialForm(
     return {
       apiKey: '',
       name: '',
+      note: '',
       baseUrl: '',
       proxyUrl: '',
       prefix: '',
@@ -87,6 +88,7 @@ function buildInitialForm(
     return {
       apiKey: '',
       name: cfg.name ?? '',
+      note: cfg.note ?? '',
       baseUrl: cfg.baseUrl ?? '',
       proxyUrl: '',
       prefix: cfg.prefix ?? '',
@@ -126,6 +128,7 @@ function buildInitialForm(
     // empty field is preserved on save via buildProviderKeyConfig's existing fallback.
     apiKey: '',
     name: '',
+    note: cfg.note ?? '',
     baseUrl: cfg.baseUrl ?? '',
     proxyUrl: cfg.proxyUrl ?? '',
     prefix: cfg.prefix ?? '',
@@ -149,6 +152,7 @@ function buildInitialForm(
         ? {
             mode: (cfg as ProviderKeyConfig).cloak?.mode ?? '',
             strictMode: (cfg as ProviderKeyConfig).cloak?.strictMode === true,
+            cacheUserId: (cfg as ProviderKeyConfig).cloak?.cacheUserId,
             sensitiveWordsText: (cfg as ProviderKeyConfig).cloak?.sensitiveWords?.join('\n') ?? '',
           }
         : undefined,
@@ -365,7 +369,12 @@ export function BaseProviderForm({
     setForm((prev) => ({
       ...prev,
       cloak: {
-        ...(prev.cloak ?? { mode: '', strictMode: false, sensitiveWordsText: '' }),
+        ...(prev.cloak ?? {
+          mode: '',
+          strictMode: false,
+          cacheUserId: undefined,
+          sensitiveWordsText: '',
+        }),
         [key]: value,
       },
     }));
@@ -504,6 +513,20 @@ export function BaseProviderForm({
             </div>
           </div>
         ) : null}
+
+        <div className={styles.field}>
+          <label className={styles.label} htmlFor={`${fid}-note`}>
+            {t('providersPage.form.note')}
+          </label>
+          <input
+            id={`${fid}-note`}
+            className={styles.input}
+            value={form.note}
+            onChange={(e) => updateField('note', e.target.value)}
+            placeholder={t('providersPage.form.notePlaceholder')}
+            disabled={mutating}
+          />
+        </div>
 
         {descriptor.supportsBaseUrl ? (
           <div className={styles.field}>

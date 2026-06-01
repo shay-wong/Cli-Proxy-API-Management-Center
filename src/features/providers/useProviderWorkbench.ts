@@ -107,8 +107,10 @@ const buildProviderKeyConfig = (
   const excluded = buildExcludedModels(input.excludedModelsText, input.disabled, brand);
   const apiKeyChanged = input.apiKey.trim().length > 0;
   const next: ProviderKeyConfig = {
+    ...(existing ?? {}),
     apiKey: apiKeyChanged ? input.apiKey.trim() : (existing?.apiKey ?? ''),
     priority: input.priority,
+    note: input.note.trim(),
     prefix: input.prefix.trim() || undefined,
     baseUrl: input.baseUrl.trim() || undefined,
     proxyUrl: input.proxyUrl.trim() || undefined,
@@ -122,8 +124,10 @@ const buildProviderKeyConfig = (
   }
   if (brand === 'claude' && input.cloak) {
     next.cloak = {
+      ...(existing && 'cloak' in existing ? (existing.cloak ?? {}) : {}),
       mode: input.cloak.mode.trim() || undefined,
       strictMode: input.cloak.strictMode,
+      cacheUserId: input.cloak.cacheUserId,
       sensitiveWords: parseTextList(input.cloak.sensitiveWordsText),
     };
   }
@@ -145,13 +149,15 @@ const buildOpenAIConfig = (
     .filter((m) => m.name);
   const apiKeyEntries =
     input.apiKeyEntries
-      ?.map((entry, index) => {
-        const fallbackApiKey =
-          entry.existingApiKey?.trim() || existing?.apiKeyEntries?.[index]?.apiKey?.trim() || '';
+      ?.map((entry) => {
+        const apiKey = entry.apiKey.trim() || entry.existingApiKey?.trim() || '';
+        const existingEntry = existing?.apiKeyEntries?.find(
+          (candidate) => candidate.apiKey.trim() === apiKey
+        );
         return {
-          apiKey: entry.apiKey.trim() || fallbackApiKey,
+          apiKey,
           proxyUrl: entry.proxyUrl.trim() || undefined,
-          authIndex: entry.authIndex?.trim() || undefined,
+          authIndex: existingEntry?.authIndex,
         };
       })
       .filter((entry) => entry.apiKey) ?? [];
@@ -159,6 +165,7 @@ const buildOpenAIConfig = (
   return {
     ...(existing ?? {}),
     name: input.name.trim(),
+    note: input.note.trim(),
     baseUrl: input.baseUrl.trim(),
     prefix: input.prefix.trim() || undefined,
     apiKeyEntries: apiKeyEntries.length ? apiKeyEntries : (existing?.apiKeyEntries ?? []),

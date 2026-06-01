@@ -27,6 +27,7 @@ const RESPONSE_ONLY_FIELDS = ['auth-index'] as const;
 const PROVIDER_KEY_FIELDS = [
   'api-key',
   'priority',
+  'note',
   'prefix',
   'base-url',
   'websockets',
@@ -46,19 +47,21 @@ const OPENAI_PROVIDER_FIELDS = [
   'name',
   'priority',
   'disabled',
+  'note',
   'prefix',
   'base-url',
   'api-key-entries',
   'headers',
   'models',
   'test-model',
+  'disable-cooling',
 ] as const;
 
 const MODEL_ALIAS_FIELDS = ['name', 'alias', 'priority', 'test-model'] as const;
 
 const API_KEY_ENTRY_FIELDS = ['api-key', 'proxy-url'] as const;
 
-const CLOAK_FIELDS = ['mode', 'strict-mode', 'sensitive-words'] as const;
+const CLOAK_FIELDS = ['mode', 'strict-mode', 'cache-user-id', 'sensitive-words'] as const;
 
 const getStringField = (record: Record<string, unknown>, keys: readonly string[]) => {
   for (const key of keys) {
@@ -271,6 +274,7 @@ const serializeApiKeyEntry = (entry: ApiKeyEntry) => {
 const serializeProviderKey = (config: ProviderKeyConfig) => {
   const payload: Record<string, unknown> = { 'api-key': config.apiKey };
   if (config.priority !== undefined) payload.priority = config.priority;
+  if (config.note !== undefined) payload.note = config.note.trim();
   if (config.prefix?.trim()) payload.prefix = config.prefix.trim();
   if (config.baseUrl) payload['base-url'] = config.baseUrl;
   if (config.websockets !== undefined) payload.websockets = config.websockets;
@@ -282,12 +286,20 @@ const serializeProviderKey = (config: ProviderKeyConfig) => {
   if (config.excludedModels && config.excludedModels.length) {
     payload['excluded-models'] = config.excludedModels;
   }
+  if (config.disableCooling !== undefined) payload['disable-cooling'] = config.disableCooling;
+  if (config.experimentalCCHSigning !== undefined) {
+    payload['experimental-cch-signing'] = config.experimentalCCHSigning;
+  }
   if (config.cloak) {
     const cloakPayload: Record<string, unknown> = {};
     const mode = config.cloak.mode?.trim();
     if (mode) cloakPayload.mode = mode;
-    if (config.cloak.strictMode !== undefined)
+    if (config.cloak.strictMode !== undefined) {
       cloakPayload['strict-mode'] = config.cloak.strictMode;
+    }
+    if (config.cloak.cacheUserId !== undefined) {
+      cloakPayload['cache-user-id'] = config.cloak.cacheUserId;
+    }
     if (config.cloak.sensitiveWords && config.cloak.sensitiveWords.length) {
       cloakPayload['sensitive-words'] = config.cloak.sensitiveWords;
     }
@@ -313,6 +325,7 @@ const serializeVertexModelAliases = (models?: ModelAlias[]) =>
 const serializeVertexKey = (config: ProviderKeyConfig) => {
   const payload: Record<string, unknown> = { 'api-key': config.apiKey };
   if (config.priority !== undefined) payload.priority = config.priority;
+  if (config.note !== undefined) payload.note = config.note.trim();
   if (config.prefix?.trim()) payload.prefix = config.prefix.trim();
   if (config.baseUrl) payload['base-url'] = config.baseUrl;
   if (config.proxyUrl) payload['proxy-url'] = config.proxyUrl;
@@ -329,6 +342,7 @@ const serializeVertexKey = (config: ProviderKeyConfig) => {
 const serializeGeminiKey = (config: GeminiKeyConfig) => {
   const payload: Record<string, unknown> = { 'api-key': config.apiKey };
   if (config.priority !== undefined) payload.priority = config.priority;
+  if (config.note !== undefined) payload.note = config.note.trim();
   if (config.prefix?.trim()) payload.prefix = config.prefix.trim();
   if (config.baseUrl) payload['base-url'] = config.baseUrl;
   if (config.proxyUrl) payload['proxy-url'] = config.proxyUrl;
@@ -350,6 +364,7 @@ const serializeOpenAIProvider = (provider: OpenAIProviderConfig) => {
       ? provider.apiKeyEntries.map((entry) => serializeApiKeyEntry(entry))
       : [],
   };
+  if (provider.note !== undefined) payload.note = provider.note.trim();
   if (provider.prefix?.trim()) payload.prefix = provider.prefix.trim();
   if (provider.disabled !== undefined) payload.disabled = provider.disabled;
   const headers = serializeHeaders(provider.headers);
@@ -357,6 +372,7 @@ const serializeOpenAIProvider = (provider: OpenAIProviderConfig) => {
   const models = serializeModelAliases(provider.models);
   if (models && models.length) payload.models = models;
   if (provider.priority !== undefined) payload.priority = provider.priority;
+  if (provider.disableCooling !== undefined) payload['disable-cooling'] = provider.disableCooling;
   if (provider.testModel) payload['test-model'] = provider.testModel;
   return payload;
 };
