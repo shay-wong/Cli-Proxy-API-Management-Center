@@ -27,6 +27,16 @@
   max-width: 220px;
 }
 
+.primaryNote {
+  color: var(--text-secondary);
+  font-size: 12px;
+  line-height: 1.4;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 220px;
+}
+
 .baseUrl {
   font-family: $font-mono;
   font-size: 12px;
