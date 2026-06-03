@@ -114,6 +114,24 @@
   margin: -4px -8px 0 0;
 }
 
+.versionValueButton {
+  width: fit-content;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 1.25;
+  text-align: left;
+  word-break: break-word;
+  cursor: pointer;
+}
+
+.versionValueButton:hover {
+  color: var(--primary-color);
+}
+
 .tileValue {
   font-size: 22px;
   font-weight: 700;

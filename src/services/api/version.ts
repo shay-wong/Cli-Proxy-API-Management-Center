@@ -10,6 +10,8 @@ const isRecord = (value: unknown): value is Record<string, unknown> =>
 
 export const versionApi = {
   checkLatest: () => apiClient.get<Record<string, unknown>>('/latest-version'),
+  refreshManagementAsset: () =>
+    apiClient.post<Record<string, unknown>>('/management-asset/refresh'),
 
   async detectRuntimeKind(): Promise<ServerRuntimeKind> {
     try {
@@ -22,5 +24,5 @@ export const versionApi = {
       }
       return 'unknown';
     }
-  }
+  },
 };

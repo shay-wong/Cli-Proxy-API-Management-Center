@@ -1140,7 +1140,10 @@
     "clear_login_title": "本地登入資訊",
     "clear_login_desc": "清理本地儲存的登入資訊並登出。",
     "clear_login_button": "清理登入資訊",
-    "clear_login_confirm": "確認清理本地登入資訊並登出？"
+    "clear_login_confirm": "確認清理本地登入資訊並登出？",
+    "management_asset_refresh_button": "更新管理中心",
+    "management_asset_refresh_success": "管理中心已更新，請重新整理頁面查看最新版本",
+    "management_asset_refresh_error": "更新管理中心失敗"
   },
   "notification": {
     "debug_updated": "除錯設定已更新",

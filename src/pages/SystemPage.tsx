@@ -93,6 +93,7 @@ export function SystemPage() {
   const [requestLogTouched, setRequestLogTouched] = useState(false);
   const [requestLogSaving, setRequestLogSaving] = useState(false);
   const [checkingVersion, setCheckingVersion] = useState(false);
+  const [refreshingManagementAsset, setRefreshingManagementAsset] = useState(false);
 
   const apiKeysCache = useRef<string[]>([]);
   const versionTapCount = useRef(0);
@@ -282,6 +283,21 @@ export function SystemPage() {
     }
   };
 
+  const handleManagementAssetRefresh = useCallback(async () => {
+    setRefreshingManagementAsset(true);
+    try {
+      await versionApi.refreshManagementAsset();
+      showNotification(t('system_info.management_asset_refresh_success'), 'success');
+    } catch (error: unknown) {
+      const message =
+        error instanceof Error ? error.message : typeof error === 'string' ? error : '';
+      const suffix = message ? `: ${message}` : '';
+      showNotification(`${t('system_info.management_asset_refresh_error')}${suffix}`, 'error');
+    } finally {
+      setRefreshingManagementAsset(false);
+    }
+  }, [showNotification, t]);
+
   const handleVersionCheck = useCallback(async () => {
     setCheckingVersion(true);
     try {
@@ -351,16 +367,30 @@ export function SystemPage() {
           </div>
 
           <div className={styles.aboutInfoGrid}>
-            <button
-              type="button"
-              className={`${styles.infoTile} ${styles.tapTile}`}
-              onClick={handleInfoVersionTap}
-            >
+            <div className={styles.infoTile}>
               <div className={styles.tileHeader}>
                 <div className={styles.tileLabel}>{t('footer.version')}</div>
+                <Button
+                  type="button"
+                  variant="ghost"
+                  size="sm"
+                  className={styles.tileAction}
+                  onClick={() => void handleManagementAssetRefresh()}
+                  loading={refreshingManagementAsset}
+                  title={t('system_info.management_asset_refresh_button')}
+                  aria-label={t('system_info.management_asset_refresh_button')}
+                >
+                  {t('system_info.management_asset_refresh_button')}
+                </Button>
               </div>
-              <div className={styles.tileValue}>{appVersion}</div>
-            </button>
+              <button
+                type="button"
+                className={styles.versionValueButton}
+                onClick={handleInfoVersionTap}
+              >
+                {appVersion}
+              </button>
+            </div>
 
             <div className={styles.infoTile}>
               <div className={styles.tileHeader}>

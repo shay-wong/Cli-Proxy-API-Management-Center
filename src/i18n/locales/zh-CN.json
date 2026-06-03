@@ -1114,7 +1114,10 @@
     "clear_login_title": "本地登录信息",
     "clear_login_desc": "清理本地保存的登录信息并退出登录。",
     "clear_login_button": "清理登录信息",
-    "clear_login_confirm": "确认清理本地登录信息并退出登录？"
+    "clear_login_confirm": "确认清理本地登录信息并退出登录？",
+    "management_asset_refresh_button": "更新管理中心",
+    "management_asset_refresh_success": "管理中心已更新，请刷新页面查看最新版本",
+    "management_asset_refresh_error": "更新管理中心失败"
   },
   "notification": {
     "debug_updated": "调试设置已更新",
